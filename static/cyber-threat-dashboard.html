@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Cyber Threat Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-streaming@2.0.0"></script>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div id="alert-banner" class="alert-banner"></div>
+
+<!-- TOP NAVIGATION -->
+<nav class="top-nav">
+  <div class="nav-left">
+    <div class="nav-link active" data-target="view-stream">Live Stream</div>
+    <div class="nav-link" data-target="view-database">Threat Database</div>
+    <div class="nav-link" data-target="view-models">AI Architecture</div>
+  </div>
+  <div class="nav-right">
+    <div class="profile-widget" id="profile-widget">
+      <button class="profile-avatar" id="profile-toggle" title="User Profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </button>
+      <div class="profile-dropdown" id="profile-dropdown">
+        <div class="profile-header">
+          <div class="profile-icon-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="profile-name" id="profile-name">Loading...</div>
+          <div class="profile-role" id="profile-role"></div>
+        </div>
+        <div class="profile-details">
+          <div class="profile-detail-row">
+            <span class="profile-detail-label">Email</span>
+            <span class="profile-detail-value" id="profile-email">—</span>
+          </div>
+          <div class="profile-detail-row">
+            <span class="profile-detail-label">Role</span>
+            <span class="profile-detail-value" id="profile-role-detail">—</span>
+          </div>
+          <div class="profile-detail-row">
+            <span class="profile-detail-label">Member Since</span>
+            <span class="profile-detail-value" id="profile-since">—</span>
+          </div>
+        </div>
+        <a href="/logout" class="profile-logout" id="profile-logout">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<video autoplay loop muted playsinline class="ambient-mesh" src="/static/bg-video.mp4"></video>
+<div class="noise-overlay"></div>
+
+<!-- view: LIVE STREAM -->
+<div id="view-stream" class="page-view active">
+  <div class="layout">
+    
+    <!-- Header -->
+    <header class="header-section">
+      <div class="brand">
+        <h1>AI Cyber Threat <i>Intelligence</i></h1>
+        <p>Precision Analysis Engine • Supervised XGBoost + Unsupervised Isolation Forest</p>
+      </div>
+      <div class="controls">
+        <div class="system-status-container" style="display:flex; gap:12px; margin-right: 1.5rem;">
+           <span class="api-status offline" id="stat-sniffer">Sniffer</span>
+           <span class="api-status offline" id="stat-model">Model</span>
+           <span class="api-status offline" id="stat-db">Database</span>
+        </div>
+        <label class="toggle-row">
+          <span>Demo Mode</span>
+          <input type="checkbox" id="demo-mode-toggle" class="toggle-switch" />
+        </label>
+        <label class="toggle-row">
+          <span>🔊 Alerts</span>
+          <input type="checkbox" id="sound-toggle" class="toggle-switch" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Auto-Sync</span>
+          <input type="checkbox" id="auto-sim" class="toggle-switch" checked />
+        </label>
+      </div>
+    </header>
+
+    <!-- Metrics -->
+    <div class="panel metric-card">
+      <div class="panel-title">Active Data Packets</div>
+      <div class="metric-val m-safe" id="val-packets">0</div>
+    </div>
+    <div class="panel metric-card">
+      <div class="panel-title">Critical Threats</div>
+      <div class="metric-val m-danger" id="val-threats">0</div>
+    </div>
+    <div class="panel metric-card">
+      <div class="panel-title">Zero-Day Anomalies</div>
+      <div class="metric-val m-anomaly" id="val-anom">0</div>
+    </div>
+    <div class="panel metric-card">
+      <div class="panel-title">Threat Concentration</div>
+      <div class="metric-val m-safe" id="val-ratio">0.0%</div>
+    </div>
+
+    <!-- Threat Distribution (Span 4) -->
+    <div class="panel dist-panel">
+      <div class="panel-title">Vector Distribution</div>
+      
+      <div class="dist-row">
+        <div class="dist-header"><span>Normal Traffic</span> <span class="dist-val" id="d-num-norm">0</span></div>
+        <div class="dist-track"><div class="dist-fill bg-safe" id="d-bar-norm" style="width:0%"></div></div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-header"><span>DDoS / Flood</span> <span class="dist-val" id="d-num-ddos">0</span></div>
+        <div class="dist-track"><div class="dist-fill bg-danger" id="d-bar-ddos" style="width:0%"></div></div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-header"><span>Brute Force</span> <span class="dist-val" id="d-num-brute">0</span></div>
+        <div class="dist-track"><div class="dist-fill bg-warn" id="d-bar-brute" style="width:0%"></div></div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-header"><span>Zero-Day Anomaly</span> <span class="dist-val" id="d-num-zero">0</span></div>
+        <div class="dist-track"><div class="dist-fill bg-anomaly" id="d-bar-zero" style="width:0%"></div></div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-header"><span>Port Recon</span> <span class="dist-val" id="d-num-port">0</span></div>
+        <div class="dist-track"><div class="dist-fill bg-warn" id="d-bar-port" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Graph (Span 4) -->
+    <div class="panel graph-panel">
+      <div class="panel-title">Threat Intensity Graph</div>
+      <div class="chart-container">
+        <canvas id="trafficGraph"></canvas>
+      </div>
+    </div>
+
+    <!-- Real-Time Feed (Span 4) -->
+    <div class="panel feed-panel">
+      <div class="panel-title">Stream Analytics</div>
+      <div class="feed-list" id="feed-container">
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); text-align: center; margin-top: 4rem;">Awaiting telemetric data...</div>
+      </div>
+    </div>
+
+    <!-- AI Insight Panel (Span 4) -->
+    <div class="panel arch-card top-safe" style="height: 250px;">
+      <div class="panel-title" style="color: var(--safe);">AI Insight</div>
+      <p id="ai-insight" style="font-family: var(--font-mono); font-size: 0.85rem; color: #fff;">Awaiting enough baseline traffic data to generate intelligence...</p>
+    </div>
+
+    <!-- Threat Timeline (Span 4) -->
+    <div class="panel arch-card top-danger" style="height: 250px;">
+      <div class="panel-title" style="color: var(--danger);">Critical Event Timeline</div>
+      <div class="feed-list" id="timeline-container" style="overflow-y: auto;">
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim);">No threats logged.</span>
+      </div>
+    </div>
+
+    <!-- Explainability Panel (Span 4) -->
+    <div class="panel arch-card top-anomaly" style="height: 250px;">
+      <div class="panel-title" style="color: var(--anomaly);">AI Reasoning (Explainability)</div>
+      <ul id="explain-list" style="padding-left: 1.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); display:flex; flex-direction:column; gap:0.5rem;">
+        <li>Waiting for suspicious activity to flag...</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- view: THREAT DATABASE -->
+<div id="view-database" class="page-view">
+  <div class="layout">
+    <header class="header-section">
+      <div class="brand">
+        <h1>Global <i>Telemetry Data</i></h1>
+        <p>Raw Packet Traces & Extracted Flow Metadata</p>
+      </div>
+      <a href="/export" class="profile-logout" style="margin:0; text-align:center;">📥 Download Logs</a>
+    </header>
+
+    <div class="panel db-panel">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Protocol</th>
+            <th>Dest Port</th>
+            <th>Duration (ms)</th>
+            <th>Throughput (B/s)</th>
+            <th>AI Verdict</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="db-body">
+          <tr><td colspan="7" style="text-align:center; padding: 4rem; color: var(--text-muted); font-family: var(--font-mono);">Awaiting network telemetry...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- view: AI ARCHITECTURE -->
+<div id="view-models" class="page-view">
+  <div class="layout">
+    <header class="header-section">
+      <div class="brand">
+        <h1>Machine Learning <i>Architecture</i></h1>
+        <p>Pipeline specifications and model hyper-parameters</p>
+      </div>
+    </header>
+
+    <!-- Supervised AI -->
+    <div class="panel arch-card top-safe">
+      <div class="panel-title">Supervised Classifier</div>
+      <h3>XGBoost</h3>
+      <p>Gradient boosted decision trees trained on the CICIDS2017 dataset to identify known threat signatures precisely via multi-class distributed learning.</p>
+      <div class="arch-code">
+        params = {<br>
+        &nbsp;&nbsp;"objective": "multi:softprob",<br>
+        &nbsp;&nbsp;"max_depth": 6,<br>
+        &nbsp;&nbsp;"learning_rate": 0.1,<br>
+        &nbsp;&nbsp;"eval_metric": "mlogloss",<br>
+        &nbsp;&nbsp;"tree_method": "hist"<br>
+        }
+      </div>
+    </div>
+
+    <!-- Unsupervised AI -->
+    <div class="panel arch-card top-anomaly">
+      <div class="panel-title">Unsupervised Anomaly</div>
+      <h3>Isolation Forest</h3>
+      <p>Algorithms to detect continuous Zero-Day anomalies that do not match known attack signatures by isolating points via random partitioning in tree paths.</p>
+      <div class="arch-code">
+        model = IsolationForest(<br>
+        &nbsp;&nbsp;n_estimators=100,<br>
+        &nbsp;&nbsp;contamination=0.01,<br>
+        &nbsp;&nbsp;random_state=42,<br>
+        &nbsp;&nbsp;n_jobs=-1<br>
+        )
+      </div>
+    </div>
+
+    <!-- Feature Engineering -->
+    <div class="panel arch-card top-warn">
+      <div class="panel-title">Feature Engineering</div>
+      <h3>RobustScaler & Flow Extract</h3>
+      <p>Scapy intercepts live network packets and reconstructs temporal flows, before using Interquartile Range (IQR) scaling to prevent outlier skewing.</p>
+      <div class="arch-code">
+        [<br>
+        &nbsp;&nbsp;"Flow Duration",<br>
+        &nbsp;&nbsp;"Total Fwd Packets",<br>
+        &nbsp;&nbsp;"Total Length of Fwd Packets",<br>
+        &nbsp;&nbsp;"Fwd Packet Length Max",<br>
+        &nbsp;&nbsp;"Flow IAT Mean",<br>
+        &nbsp;&nbsp;"Flow IAT Max",<br>
+        &nbsp;&nbsp;...<br>
+        ]
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="/static/app.js?v=4.0"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.class
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.env
+
+# Flask
+instance/
+.webassets-cache
+
+# Scapy / Pcap dumps (don't upload huge network traces)
+*.pcap
+*.cap
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Large datasets
+*.csv
+dataset/
+data/
+desktop-wrapper/dist/
+desktop-wrapper/node_modules/
+node_modules/
+dist/

@@ -1,0 +1,35 @@
+{
+  "name": "ai-cyber-threat-intelligence",
+  "version": "1.0.0",
+  "description": "AI Cyber Threat Intelligence Platform - Desktop Wrapper",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.aicyberthreat.app",
+    "productName": "AI Cyber Threat Intelligence",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "extraResources": [
+      {
+        "from": "../dist/AICyberCore.exe",
+        "to": "backend/AICyberCore.exe"
+      }
+    ]
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^41.3.0",
+    "electron-builder": "^26.8.1"
+  }
+}

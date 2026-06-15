@@ -1,0 +1,15 @@
+flask
+flask-cors
+scikit-learn
+pandas
+numpy
+joblib
+xgboost
+scapy # Note: Running scapy on Windows requires the Npcap drivers to be installed for layer 2 packet capture.
+requests
+flask-login
+flask-sqlalchemy
+werkzeug
+PyQt6
+pyqtgraph
+plyer
